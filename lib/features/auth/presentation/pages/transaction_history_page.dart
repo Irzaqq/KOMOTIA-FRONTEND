@@ -37,8 +37,10 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
 
     // Sort by tanggal terbaru
     data.sort((a, b) {
-      final dateA = DateTime.tryParse(a['tanggal_transaksi'] ?? '') ?? DateTime(2000);
-      final dateB = DateTime.tryParse(b['tanggal_transaksi'] ?? '') ?? DateTime(2000);
+      final dateA =
+          DateTime.tryParse(a['tanggal_transaksi'] ?? '') ?? DateTime(2000);
+      final dateB =
+          DateTime.tryParse(b['tanggal_transaksi'] ?? '') ?? DateTime(2000);
       return dateB.compareTo(dateA);
     });
 
@@ -123,8 +125,19 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
     final date = DateTime.tryParse(dateStr);
     if (date == null) return dateStr;
     const months = [
-      '', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'
+      '',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agt',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     return '${date.day} ${months[date.month]} ${date.year}';
   }
@@ -142,7 +155,10 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
       appBar: AppBar(
         backgroundColor: primaryGreen,
         elevation: 0,
-        title: const Text('Riwayat Transaksi', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Riwayat Transaksi',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           IconButton(
@@ -155,19 +171,19 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: primaryGreen))
           : _transactions.isEmpty
-              ? _buildEmptyState()
-              : RefreshIndicator(
-                  color: primaryGreen,
-                  onRefresh: _loadTransactions,
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _transactions.length,
-                    itemBuilder: (context, index) {
-                      final trx = _transactions[index];
-                      return _buildTransactionCard(trx);
-                    },
-                  ),
-                ),
+          ? _buildEmptyState()
+          : RefreshIndicator(
+              color: primaryGreen,
+              onRefresh: _loadTransactions,
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: _transactions.length,
+                itemBuilder: (context, index) {
+                  final trx = _transactions[index];
+                  return _buildTransactionCard(trx);
+                },
+              ),
+            ),
     );
   }
 
@@ -180,7 +196,11 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
           const SizedBox(height: 16),
           const Text(
             'Belum ada transaksi',
-            style: TextStyle(fontSize: 16, color: Colors.grey, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -235,17 +255,27 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
                         color: statusColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(_getStatusIcon(status), color: statusColor, size: 18),
+                      child: Icon(
+                        _getStatusIcon(status),
+                        color: statusColor,
+                        size: 18,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Text(
                       '#TRX-${(trx['id_transaction'] ?? 0).toString().padLeft(5, '0')}',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                     ),
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
@@ -274,16 +304,28 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
                   children: [
                     Text(
                       _formatDate(trx['tanggal_transaksi']?.toString()),
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(Icons.payment, size: 14, color: Colors.grey.shade500),
+                        Icon(
+                          Icons.payment,
+                          size: 14,
+                          color: Colors.grey.shade500,
+                        ),
                         const SizedBox(width: 4),
                         Text(
-                          _getPaymentLabel(trx['metode_pembayaran']?.toString()),
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          _getPaymentLabel(
+                            trx['metode_pembayaran']?.toString(),
+                          ),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
                         ),
                       ],
                     ),
@@ -294,7 +336,10 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
                   children: [
                     Text(
                       'Total',
-                      style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.grey.shade500,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -318,10 +363,18 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
               children: [
                 Text(
                   'Lihat Detail',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade400, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade400,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 const SizedBox(width: 4),
-                Icon(Icons.arrow_forward_ios, size: 12, color: Colors.grey.shade400),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 12,
+                  color: Colors.grey.shade400,
+                ),
               ],
             ),
           ],

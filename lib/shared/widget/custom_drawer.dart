@@ -20,9 +20,9 @@ class CustomDrawer extends StatelessWidget {
     final isLoggedIn = auth.isLoggedIn;
 
     // Definisi warna yang mendekati gambar
-    const Color primaryGreen = Color(0xFF4A5D23); 
-    const Color bgColor = Color(0xFFF9F9F6); 
-    const Color textColor = Color(0xFF7A8262); 
+    const Color primaryGreen = Color(0xFF4A5D23);
+    const Color bgColor = Color(0xFFF9F9F6);
+    const Color textColor = Color(0xFF7A8262);
 
     return Drawer(
       backgroundColor: bgColor,
@@ -53,19 +53,26 @@ class CustomDrawer extends StatelessWidget {
                         } else {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => const LoginPage()),
+                            MaterialPageRoute(
+                              builder: (context) => const LoginPage(),
+                            ),
                           );
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isLoggedIn ? Colors.red.shade400 : primaryGreen,
+                        backgroundColor: isLoggedIn
+                            ? Colors.red.shade400
+                            : primaryGreen,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4),
                         ),
                         elevation: 0,
                       ),
-                      icon: Icon(isLoggedIn ? Icons.logout : Icons.login, size: 20),
+                      icon: Icon(
+                        isLoggedIn ? Icons.logout : Icons.login,
+                        size: 20,
+                      ),
                       label: Text(
                         isLoggedIn ? 'Logout' : 'Login Atau Daftar',
                         style: const TextStyle(
@@ -78,11 +85,11 @@ class CustomDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            
+
             // Garis Pembatas
             const Divider(color: Color(0xFFE5E5DF), thickness: 1, height: 1),
             const SizedBox(height: 16),
-            
+
             // ============================
             // Daftar Menu Navigasi
             // ============================
@@ -130,7 +137,9 @@ class CustomDrawer extends StatelessWidget {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const TransactionHistoryPage()),
+                  MaterialPageRoute(
+                    builder: (context) => const TransactionHistoryPage(),
+                  ),
                 );
               },
             ),
@@ -164,12 +173,16 @@ class CustomDrawer extends StatelessWidget {
                   if (auth.role == 'penjual') {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const SellerDashboardPage()),
+                      MaterialPageRoute(
+                        builder: (context) => const SellerDashboardPage(),
+                      ),
                     );
                   } else {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const RegisterStorePage()),
+                      MaterialPageRoute(
+                        builder: (context) => const RegisterStorePage(),
+                      ),
                     );
                   }
                 },
@@ -226,7 +239,7 @@ class CustomDrawer extends StatelessWidget {
 
             // Spacer mendorong footer ke paling bawah layar
             const Spacer(),
-            
+
             // Bagian Footer
             const Padding(
               padding: EdgeInsets.only(left: 24, bottom: 24),
@@ -258,26 +271,47 @@ class CustomDrawer extends StatelessWidget {
           children: [
             Icon(Icons.help_outline, color: Color(0xFF4A5D23)),
             SizedBox(width: 8),
-            Text('Pusat Bantuan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              'Pusat Bantuan',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: const Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Butuh bantuan? Hubungi kami melalui:', style: TextStyle(fontSize: 14)),
+            Text(
+              'Butuh bantuan? Hubungi kami melalui:',
+              style: TextStyle(fontSize: 14),
+            ),
             SizedBox(height: 16),
-            _HelpInfoRow(icon: Icons.email_outlined, label: 'Email', value: 'support@komotia.com'),
+            _HelpInfoRow(
+              icon: Icons.email_outlined,
+              label: 'Email',
+              value: 'support@komotia.com',
+            ),
             SizedBox(height: 10),
-            _HelpInfoRow(icon: Icons.phone_outlined, label: 'Telepon', value: '+62 812-3456-7890'),
+            _HelpInfoRow(
+              icon: Icons.phone_outlined,
+              label: 'Telepon',
+              value: '+62 812-3456-7890',
+            ),
             SizedBox(height: 10),
-            _HelpInfoRow(icon: Icons.access_time, label: 'Jam Operasional', value: 'Senin - Jumat, 08:00 - 17:00'),
+            _HelpInfoRow(
+              icon: Icons.access_time,
+              label: 'Jam Operasional',
+              value: 'Senin - Jumat, 08:00 - 17:00',
+            ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tutup', style: TextStyle(color: Color(0xFF4A5D23))),
+            child: const Text(
+              'Tutup',
+              style: TextStyle(color: Color(0xFF4A5D23)),
+            ),
           ),
         ],
       ),
@@ -296,7 +330,10 @@ class CustomDrawer extends StatelessWidget {
           children: [
             Image.asset('assets/images/komotia.png', width: 28, height: 28),
             const SizedBox(width: 8),
-            const Text('Tentang Komotia', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Tentang Komotia',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: const Column(
@@ -309,13 +346,22 @@ class CustomDrawer extends StatelessWidget {
               style: TextStyle(fontSize: 14, height: 1.5),
             ),
             SizedBox(height: 16),
-            Text('🌱  Produk berkualitas dari petani lokal', style: TextStyle(fontSize: 13)),
+            Text(
+              '🌱  Produk berkualitas dari petani lokal',
+              style: TextStyle(fontSize: 13),
+            ),
             SizedBox(height: 6),
-            Text('🚚  Gratis ongkir untuk pembelian tertentu', style: TextStyle(fontSize: 13)),
+            Text(
+              '🚚  Gratis ongkir untuk pembelian tertentu',
+              style: TextStyle(fontSize: 13),
+            ),
             SizedBox(height: 6),
             Text('✅  Garansi kualitas 100%', style: TextStyle(fontSize: 13)),
             SizedBox(height: 6),
-            Text('💰  Harga langsung dari petani', style: TextStyle(fontSize: 13)),
+            Text(
+              '💰  Harga langsung dari petani',
+              style: TextStyle(fontSize: 13),
+            ),
             SizedBox(height: 16),
             Text(
               'Versi 1.0.0',
@@ -326,7 +372,10 @@ class CustomDrawer extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Tutup', style: TextStyle(color: Color(0xFF4A5D23))),
+            child: const Text(
+              'Tutup',
+              style: TextStyle(color: Color(0xFF4A5D23)),
+            ),
           ),
         ],
       ),
@@ -341,7 +390,10 @@ class CustomDrawer extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Konfirmasi Logout', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Konfirmasi Logout',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         content: const Text('Apakah Anda yakin ingin keluar dari akun?'),
         actions: [
           TextButton(
@@ -355,7 +407,7 @@ class CustomDrawer extends StatelessWidget {
               await apiService.logoutUser();
 
               if (!context.mounted) return;
-              
+
               // Hapus state user dan keranjang dari memory
               await context.read<AuthProvider>().logout();
               context.read<CartProvider>().clearCart();
@@ -373,7 +425,9 @@ class CustomDrawer extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red.shade400,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             child: const Text('Logout'),
           ),
@@ -410,7 +464,11 @@ class _HelpInfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _HelpInfoRow({required this.icon, required this.label, required this.value});
+  const _HelpInfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -423,8 +481,17 @@ class _HelpInfoRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              Text(
+                label,
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
         ),

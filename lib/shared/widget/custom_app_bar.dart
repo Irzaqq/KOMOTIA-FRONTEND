@@ -84,16 +84,22 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           },
         ),
         // ----------------------------------
-        
+
         // --- TOMBOL LOGIN / USERNAME ---
         Consumer<AuthProvider>(
           builder: (context, auth, child) {
             if (auth.isLoggedIn && auth.username != null) {
               // Tampilkan username jika sudah login
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 8.0,
+                  horizontal: 4.0,
+                ),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12.0,
+                    vertical: 6.0,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
@@ -105,11 +111,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
-                        Icons.person,
-                        color: Colors.white,
-                        size: 18,
-                      ),
+                      const Icon(Icons.person, color: Colors.white, size: 18),
                       const SizedBox(width: 6),
                       Text(
                         auth.username!,
@@ -126,12 +128,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             } else {
               // Tampilkan tombol 'Masuk' jika belum login
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 8.0,
+                  horizontal: 4.0,
+                ),
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const LoginPage()),
+                      MaterialPageRoute(
+                        builder: (context) => const LoginPage(),
+                      ),
                     );
                   },
                   style: ElevatedButton.styleFrom(
@@ -179,9 +186,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                         appBar: AppBar(
                           title: Text(
                             'Pencarian: $value',
-                            style: const TextStyle(color: Colors.white, fontSize: 16),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                            ),
                           ),
-                          backgroundColor: const Color.fromARGB(255, 75, 83, 32),
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            75,
+                            83,
+                            32,
+                          ),
                           iconTheme: const IconThemeData(color: Colors.white),
                         ),
                         body: ExploraPage(initialQuery: value.trim()),

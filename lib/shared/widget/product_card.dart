@@ -1,63 +1,164 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import 'package:komotia/features/auth/presentation/pages/product_detail_page.dart';
 import 'package:komotia/shared/models/barang_model.dart';
 import 'package:komotia/shared/provider/cart_provider.dart';
-import 'package:komotia/features/auth/presentation/pages/product_detail_page.dart';
+import 'package:komotia/shared/service/api_service.dart';
 
 class ProductCard extends StatelessWidget {
   final BarangModel barang;
 
-  const ProductCard({
-    super.key,
-    required this.barang,
-  });
+  const ProductCard({super.key, required this.barang});
 
-  // Format harga ke Rupiah (e.g. 773400 -> "773.400")
+  static const Color komotiaGreen = Color(0xFF4B5320);
+
+  static const Color komotiaLightGreen = Color(0xFFE5F0D3);
+
   String _formatRupiah(int value) {
-    String text = value.toString();
-    String result = '';
-    int count = 0;
-    for (int i = text.length - 1; i >= 0; i--) {
-      result = text[i] + result;
-      count++;
-      if (count == 3 && i != 0) {
-        result = '.$result';
-        count = 0;
+    final String text = value.toString();
+    final StringBuffer result = StringBuffer();
+
+    for (int index = 0; index < text.length; index++) {
+      final int remaining = text.length - index;
+
+      result.write(text[index]);
+
+      if (remaining > 1 && remaining % 3 == 1) {
+        result.write('.');
       }
     }
-    return result;
+
+    return result.toString();
+  }
+
+  Widget _buildFallbackContainer(String category) {
+    return Container(
+      width: double.infinity,
+      height: 150,
+      color: Colors.grey.shade200,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.eco, color: komotiaGreen.withValues(alpha: 0.4), size: 40),
+          const SizedBox(height: 4),
+          Text(
+            category,
+            style: TextStyle(
+              fontSize: 10,
+              color: komotiaGreen.withValues(alpha: 0.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlaceholderImage({
+    required String placeholderUrl,
+    required String category,
+  }) {
+    return Image.network(
+      placeholderUrl,
+      width: double.infinity,
+      height: 150,
+      fit: BoxFit.cover,
+      errorBuilder:
+          (BuildContext context, Object error, StackTrace? stackTrace) {
+            return _buildFallbackContainer(category);
+          },
+    );
+  }
+
+  Widget _buildProductImage({
+    required String? productImageUrl,
+    required String placeholderUrl,
+    required String category,
+  }) {
+    if (productImageUrl == null || productImageUrl.isEmpty) {
+      return _buildPlaceholderImage(
+        placeholderUrl: placeholderUrl,
+        category: category,
+      );
+    }
+
+    return Image.network(
+      productImageUrl,
+      key: ValueKey<String>(productImageUrl),
+      width: double.infinity,
+      height: 150,
+      fit: BoxFit.cover,
+      loadingBuilder:
+          (BuildContext context, Widget child, ImageChunkEvent? progress) {
+            if (progress == null) {
+              return child;
+            }
+
+            return Container(
+              width: double.infinity,
+              height: 150,
+              color: Colors.grey.shade100,
+              alignment: Alignment.center,
+              child: const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  color: komotiaGreen,
+                  strokeWidth: 2,
+                ),
+              ),
+            );
+          },
+      errorBuilder:
+          (BuildContext context, Object error, StackTrace? stackTrace) {
+            // Jika path lama tidak ditemukan,
+            // tampilkan placeholder seperti sebelumnya.
+            return _buildPlaceholderImage(
+              placeholderUrl: placeholderUrl,
+              category: category,
+            );
+          },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // Data produk
-    final String imageUrl =
-        (barang.gambar != null && barang.gambar!.startsWith('http'))
-            ? barang.gambar!
-            : 'https://picsum.photos/seed/${barang.idProduct}/400/300';
-    final String category = barang.category ?? 'Umum';
+    final String? productImageUrl = ApiService.getFileUrl(barang.gambar);
+
+    final String placeholderUrl =
+        'https://picsum.photos/seed/'
+        '${barang.idProduct}/400/300';
+
+    final String category = barang.category?.trim().isNotEmpty == true
+        ? barang.category!
+        : 'Umum';
+
     final String title = barang.namaProduct;
-    final int harga = barang.harga ?? 0;
+
+    final int harga = barang.harga ?? barang.price ?? 0;
+
     final String deskripsi = barang.deskripsi ?? '';
+
     final int stok = barang.stok ?? 0;
 
-    // Simulasi diskon (15% off)
     const int diskonPersen = 15;
-    final int hargaAsli = (harga / (1 - diskonPersen / 100)).round();
 
-    // Hardcode rating & terjual
+    final int hargaAsli = harga > 0
+        ? (harga / (1 - diskonPersen / 100)).round()
+        : 0;
+
     const String rating = '4.8';
-    final String terjual = '$stok tersisa';
 
-    const Color komotiaGreen = Color(0xFF4B5320);
-    const Color komotiaLightGreen = Color(0xFFE5F0D3);
+    final String terjual = '$stok tersisa';
 
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => ProductDetailPage(barang: barang),
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) {
+              return ProductDetailPage(barang: barang);
+            },
           ),
         );
       },
@@ -78,57 +179,27 @@ class ProductCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // ============================
-            // Gambar Produk + Category Badge + Cart Button
-            // ============================
             SizedBox(
               height: 150,
               child: Stack(
                 children: [
-                  // Image
-                  ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(16),
-                    ),
-                    child: Image.network(
-                      imageUrl,
-                      width: double.infinity,
-                      height: 150,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        width: double.infinity,
-                        height: 150,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(16),
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.eco,
-                                color: komotiaGreen.withValues(alpha: 0.4),
-                                size: 40),
-                            const SizedBox(height: 4),
-                            Text(
-                              category,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: komotiaGreen.withValues(alpha: 0.5),
-                              ),
-                            ),
-                          ],
-                        ),
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
+                      child: _buildProductImage(
+                        productImageUrl: productImageUrl,
+                        placeholderUrl: placeholderUrl,
+                        category: category,
                       ),
                     ),
                   ),
-
-                  // Category Badge (bottom-left, overlapping image)
                   Positioned(
                     bottom: 8,
                     left: 10,
                     child: Container(
+                      constraints: const BoxConstraints(maxWidth: 105),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 5,
@@ -140,38 +211,40 @@ class ProductCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.eco,
-                            color: Colors.white,
-                            size: 12,
-                          ),
+                          const Icon(Icons.eco, color: Colors.white, size: 12),
                           const SizedBox(width: 4),
-                          Text(
-                            category,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.3,
+                          Flexible(
+                            child: Text(
+                              category,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.3,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-
-                  // Add to Cart Button (top-right)
                   Positioned(
                     top: 8,
                     right: 8,
                     child: GestureDetector(
                       onTap: () {
                         context.read<CartProvider>().addItem(barang);
+
                         ScaffoldMessenger.of(context).clearSnackBars();
+
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                                '${barang.namaProduct} ditambahkan ke keranjang!'),
+                              '${barang.namaProduct} '
+                              'ditambahkan ke keranjang!',
+                            ),
                             duration: const Duration(seconds: 1),
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -186,7 +259,7 @@ class ProductCard extends StatelessWidget {
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.1),
                               blurRadius: 4,
-                            )
+                            ),
                           ],
                         ),
                         child: const Icon(
@@ -200,16 +273,11 @@ class ProductCard extends StatelessWidget {
                 ],
               ),
             ),
-
-            // ============================
-            // Info Produk
-            // ============================
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 16, 10, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Nama Produk
                   Text(
                     title,
                     maxLines: 2,
@@ -222,8 +290,6 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-
-                  // Deskripsi singkat
                   if (deskripsi.isNotEmpty)
                     Text(
                       deskripsi,
@@ -234,10 +300,7 @@ class ProductCard extends StatelessWidget {
                         color: Colors.grey.shade500,
                       ),
                     ),
-
                   const SizedBox(height: 8),
-
-                  // Diskon Badge + Harga Asli (coret)
                   Row(
                     children: [
                       Container(
@@ -274,8 +337,6 @@ class ProductCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-
-                  // Harga Final
                   Text(
                     'Rp ${_formatRupiah(harga)}',
                     style: const TextStyle(
@@ -284,10 +345,7 @@ class ProductCard extends StatelessWidget {
                       color: komotiaGreen,
                     ),
                   ),
-
                   const SizedBox(height: 6),
-
-                  // Rating + Terjual
                   Row(
                     children: [
                       Expanded(

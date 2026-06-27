@@ -11,9 +11,11 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => BarangProvider()),
         // Menambahkan CartProvider ke dalam daftar provider aplikasi
-        ChangeNotifierProvider(create: (_) => CartProvider()), 
+        ChangeNotifierProvider(create: (_) => CartProvider()),
         // Menambahkan AuthProvider untuk mengelola status login
-        ChangeNotifierProvider(create: (_) => AuthProvider()..loadUserFromPrefs()),
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider()..loadUserFromPrefs(),
+        ),
       ],
       child: const App(),
     ),

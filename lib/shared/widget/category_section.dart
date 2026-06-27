@@ -30,12 +30,7 @@ class CategorySection extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: Divider(
-                color: Colors.grey.shade400,
-                thickness: 1,
-              ),
-            ),
+            Expanded(child: Divider(color: Colors.grey.shade400, thickness: 1)),
           ],
         ),
         const SizedBox(height: 20),
@@ -63,10 +58,7 @@ class _CategoryCard extends StatelessWidget {
   final String categoryName;
   final String imagePath;
 
-  const _CategoryCard({
-    required this.categoryName,
-    required this.imagePath,
-  });
+  const _CategoryCard({required this.categoryName, required this.imagePath});
 
   @override
   Widget build(BuildContext context) {
@@ -90,10 +82,7 @@ class _CategoryCard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               // Background Image
-              Image.asset(
-                imagePath,
-                fit: BoxFit.cover,
-              ),
+              Image.asset(imagePath, fit: BoxFit.cover),
 
               // "Cari Produk" Button at the bottom (leaf shape)
               Positioned(

@@ -27,7 +27,10 @@ class _BarangListPageState extends State<BarangListPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F6),
       appBar: AppBar(
-        title: const Text('Master Data Barang', style: TextStyle(color: Colors.white, fontSize: 18)),
+        title: const Text(
+          'Master Data Barang',
+          style: TextStyle(color: Colors.white, fontSize: 18),
+        ),
         backgroundColor: primaryGreen,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -46,7 +49,9 @@ class _BarangListPageState extends State<BarangListPage> {
       body: Consumer<BarangProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
-            return const Center(child: CircularProgressIndicator(color: primaryGreen));
+            return const Center(
+              child: CircularProgressIndicator(color: primaryGreen),
+            );
           }
 
           if (provider.listBarang.isEmpty) {
@@ -61,14 +66,24 @@ class _BarangListPageState extends State<BarangListPage> {
               return Card(
                 color: Colors.white,
                 margin: const EdgeInsets.only(bottom: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   title: Text(
                     barang.namaProduct,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
-                  subtitle: Text('Harga: Rp ${barang.harga} | Stok: ${barang.stok} ${barang.satuan ?? ''}'),
+                  subtitle: Text(
+                    'Harga: Rp ${barang.harga} | Stok: ${barang.stok} ${barang.satuan ?? ''}',
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -79,7 +94,9 @@ class _BarangListPageState extends State<BarangListPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => BarangFormPage(barang: barang), // Kirim data untuk di-edit
+                              builder: (context) => BarangFormPage(
+                                barang: barang,
+                              ), // Kirim data untuk di-edit
                             ),
                           );
                         },
@@ -87,7 +104,11 @@ class _BarangListPageState extends State<BarangListPage> {
                       // Tombol Hapus
                       IconButton(
                         icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => _konfirmasiHapus(context, provider, barang.idProduct),
+                        onPressed: () => _konfirmasiHapus(
+                          context,
+                          provider,
+                          barang.idProduct,
+                        ),
                       ),
                     ],
                   ),
@@ -106,7 +127,9 @@ class _BarangListPageState extends State<BarangListPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hapus Barang?'),
-        content: const Text('Apakah Anda yakin ingin menghapus barang ini secara permanen?'),
+        content: const Text(
+          'Apakah Anda yakin ingin menghapus barang ini secara permanen?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

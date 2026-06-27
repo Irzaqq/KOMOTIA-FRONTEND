@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:komotia/features/auth/presentation/pages/register_page.dart';
+
 import 'package:komotia/features/auth/presentation/pages/home_page.dart';
-import 'package:komotia/shared/service/api_service.dart';
+import 'package:komotia/features/auth/presentation/pages/register_page.dart';
 import 'package:komotia/shared/provider/auth_provider.dart';
+import 'package:komotia/shared/service/api_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -13,14 +14,13 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  // 1. Tambahkan controller untuk menangkap input
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  
-  bool _isObscured = true; // Untuk menyembunyikan password
-  bool _isLoading = false; // Untuk indikator loading API
 
-  // 2. Jangan lupa dispose controller
+  final TextEditingController _passwordController = TextEditingController();
+
+  bool _isObscured = true;
+  bool _isLoading = false;
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -28,58 +28,95 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  // 3. Buat fungsi untuk menangani proses login
   Future<void> _handleLogin() async {
-    // Validasi input kosong
-    if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
+    final String email = _emailController.text.trim();
+    final String password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Email dan Password tidak boleh kosong!')),
+        const SnackBar(
+          content: Text('Email dan password tidak boleh kosong!'),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
+
+    FocusScope.of(context).unfocus();
 
     setState(() {
       _isLoading = true;
     });
 
-    final apiService = ApiService();
-    final result = await apiService.loginUser(
-      email: _emailController.text,
-      password: _passwordController.text,
+    final AuthProvider authProvider = context.read<AuthProvider>();
+
+    final Map<String, dynamic> result = await ApiService().loginUser(
+      email: email,
+      password: password,
     );
+
+    if (!mounted) return;
 
     setState(() {
       _isLoading = false;
     });
 
-    if (!mounted) return;
-
     if (result['success'] == true) {
-      // Simpan username dan userId ke AuthProvider
-      final String username = result['nama'] ?? _emailController.text.split('@').first;
-      final int? userId = result['userId'];
-      await context.read<AuthProvider>().setLoggedIn(username, userId: userId);
+      final String? namaResult = result['nama']?.toString().trim();
+
+      final String username = namaResult != null && namaResult.isNotEmpty
+          ? namaResult
+          : email.split('@').first;
+
+      final dynamic rawUserId = result['userId'];
+
+      int? userId;
+
+      if (rawUserId is int) {
+        userId = rawUserId;
+      } else if (rawUserId != null) {
+        userId = int.tryParse(rawUserId.toString());
+      }
+
+      final String? role = result['role']?.toString();
+
+      final String? fotoProfil = result['fotoProfil']?.toString();
+
+      await authProvider.setLoggedIn(
+        username,
+        userId: userId,
+        role: role,
+        fotoProfil: fotoProfil,
+      );
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Berhasil masuk ke Komotia!')),
+        const SnackBar(
+          content: Text('Berhasil masuk ke Komotia!'),
+          backgroundColor: Color.fromARGB(255, 75, 83, 32),
+        ),
       );
-      // Navigasi ke Halaman Utama (Home Page)
+
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (context) => const HomePage()),
         (route) => false,
       );
     } else {
+      final String message =
+          result['message']?.toString() ?? 'Email atau password salah!';
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Email atau password salah!')),
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    const Color primaryColor = Color.fromARGB(255, 75, 83, 32);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -88,132 +125,186 @@ class _LoginPageState extends State<LoginPage> {
         leading: const BackButton(color: Colors.black),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Logo atau Judul
-            Center(
-              child: Image.asset('assets/images/komotia.png', height: 40),
-            ),
+            Center(child: Image.asset('assets/images/komotia.png', height: 40)),
             const SizedBox(height: 40),
+
             const Text(
-              "Selamat Datang!",
+              'Selamat Datang!',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            const Text("Silakan masuk untuk melanjutkan belanja."),
+
+            const SizedBox(height: 4),
+
+            const Text('Silakan masuk untuk melanjutkan belanja.'),
+
             const SizedBox(height: 32),
 
-            // Input Email
-            const Text("Email", style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text('Email', style: TextStyle(fontWeight: FontWeight.bold)),
+
             const SizedBox(height: 8),
+
             TextField(
-              controller: _emailController, // Hubungkan controller
+              controller: _emailController,
               keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              enabled: !_isLoading,
               decoration: InputDecoration(
-                hintText: "example@email.com",
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                hintText: 'example@email.com',
                 prefixIcon: const Icon(Icons.email_outlined),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
+
             const SizedBox(height: 20),
 
-            // Input Password
-            const Text("Password", style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Password',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+
             const SizedBox(height: 8),
+
             TextField(
-              controller: _passwordController, // Hubungkan controller
+              controller: _passwordController,
               obscureText: _isObscured,
+              textInputAction: TextInputAction.done,
+              enabled: !_isLoading,
+              onSubmitted: (_) {
+                if (!_isLoading) {
+                  _handleLogin();
+                }
+              },
               decoration: InputDecoration(
-                hintText: "Masukkan password",
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                hintText: 'Masukkan password',
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
-                  icon: Icon(_isObscured ? Icons.visibility_off : Icons.visibility),
                   onPressed: () {
                     setState(() {
                       _isObscured = !_isObscured;
                     });
                   },
+                  icon: Icon(
+                    _isObscured ? Icons.visibility_off : Icons.visibility,
+                  ),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),
 
-            // Lupa Password
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () {},
-                child: const Text("Lupa Password?", style: TextStyle(color: Color.fromARGB(255, 75, 83, 32))),
+                onPressed: _isLoading ? null : () {},
+                child: const Text(
+                  'Lupa Password?',
+                  style: TextStyle(color: primaryColor),
+                ),
               ),
             ),
+
             const SizedBox(height: 16),
 
-            // Tombol Login
             SizedBox(
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
-                // Nonaktifkan tombol saat loading
                 onPressed: _isLoading ? null : _handleLogin,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color.fromARGB(255, 75, 83, 32),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  backgroundColor: primaryColor,
+                  disabledBackgroundColor: primaryColor.withValues(alpha: 0.6),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                // Tampilkan loading indikator jika _isLoading true
                 child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text("Masuk", style: TextStyle(color: Colors.white, fontSize: 16)),
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text(
+                        'Masuk',
+                        style: TextStyle(color: Colors.white, fontSize: 16),
+                      ),
               ),
             ),
+
             const SizedBox(height: 24),
 
-            // Pembatas ATAU
-            Row(
-              children: const [
+            const Row(
+              children: [
                 Expanded(child: Divider()),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: Text("atau masuk dengan"),
+                  child: Text('atau masuk dengan'),
                 ),
                 Expanded(child: Divider()),
               ],
             ),
+
             const SizedBox(height: 24),
 
-            // Tombol Login Google
             SizedBox(
               width: double.infinity,
               height: 50,
               child: OutlinedButton.icon(
-                onPressed: () {
-                  debugPrint("Login Google diklik");
-                },
-                icon: const Icon(Icons.g_mobiledata, size: 32, color: Colors.red),
-                label: const Text("Google", style: TextStyle(color: Colors.black)),
+                onPressed: _isLoading
+                    ? null
+                    : () {
+                        debugPrint('Login Google diklik');
+                      },
+                icon: const Icon(
+                  Icons.g_mobiledata,
+                  size: 32,
+                  color: Colors.red,
+                ),
+                label: const Text(
+                  'Google',
+                  style: TextStyle(color: Colors.black),
+                ),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.grey),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),
+
             const SizedBox(height: 32),
 
-            // Opsi Daftar
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text("Belum punya akun?"),
+                const Text('Belum punya akun?'),
                 TextButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const RegisterPage()),
-                    );
-                  },
+                  onPressed: _isLoading
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const RegisterPage(),
+                            ),
+                          );
+                        },
                   child: const Text(
-                    "Daftar Sekarang",
-                    style: TextStyle(color: Color.fromARGB(255, 75, 83, 32), fontWeight: FontWeight.bold),
+                    'Daftar Sekarang',
+                    style: TextStyle(
+                      color: primaryColor,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],

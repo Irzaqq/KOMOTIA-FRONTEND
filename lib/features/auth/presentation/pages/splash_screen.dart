@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 // Pastikan path import home_page.dart ini sesuai dengan struktur folder Anda
-import 'home_page.dart'; 
+import 'home_page.dart';
 
 class SplashScreen extends StatefulWidget {
   // 1. Ini adalah solusi untuk error "The constructor being called isn't a const constructor" di app.dart
@@ -26,7 +26,7 @@ class _SplashScreenState extends State<SplashScreen> {
       }
     });
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
@@ -36,15 +36,10 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // logo
-            Image(
-              image: AssetImage('assets/images/komotia.png'), 
-              width: 150, 
-            ),
-            SizedBox(height: 24), 
+            Image(image: AssetImage('assets/images/komotia.png'), width: 150),
+            SizedBox(height: 24),
             // loading icon
-            CircularProgressIndicator(
-              color: Colors.white,
-            ),
+            CircularProgressIndicator(color: Colors.white),
           ],
         ),
       ),

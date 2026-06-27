@@ -37,7 +37,10 @@ class BarangProvider with ChangeNotifier {
   }
 
   // UPDATE
-  Future<bool> editBarang(int idProduct, Map<String, dynamic> dataBarang) async {
+  Future<bool> editBarang(
+    int idProduct,
+    Map<String, dynamic> dataBarang,
+  ) async {
     bool success = await _apiService.updateBarang(idProduct, dataBarang);
     if (success) {
       await fetchBarang(); // Refresh UI setelah sukses

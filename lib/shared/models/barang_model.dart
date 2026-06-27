@@ -1,3 +1,5 @@
+import 'package:komotia/shared/service/api_service.dart';
+
 class BarangModel {
   final int idProduct;
   final String namaProduct;
@@ -25,31 +27,94 @@ class BarangModel {
     this.idCategory,
   });
 
-  factory BarangModel.fromJson(Map<String, dynamic> json) {
-    // Fungsi bantuan agar aman mengubah String/Double dari MySQL menjadi Int di Flutter
-    int? parseInt(dynamic value) {
-      if (value == null) return null;
-      if (value is int) return value;
-      if (value is double) return value.toInt();
-      if (value is String) {
-        // Jika teks berisi "75000.00", ubah ke desimal dulu, baru bulatkan ke int (75000)
-        return double.tryParse(value)?.toInt();
-      }
+  static int? _parseInt(dynamic value) {
+    if (value == null) {
       return null;
     }
 
+    if (value is int) {
+      return value;
+    }
+
+    if (value is double) {
+      return value.toInt();
+    }
+
+    if (value is num) {
+      return value.toInt();
+    }
+
+    return double.tryParse(value.toString())?.toInt();
+  }
+
+  static String? _parseProductImage(Map<String, dynamic> json) {
+    final String? storedImage = json['gambar']?.toString().trim();
+
+    if (storedImage != null && storedImage.isNotEmpty) {
+      final String lowerImage = storedImage.toLowerCase();
+
+      // Produk lama memakai nama gambar dummy.
+      // Jangan mengubahnya menjadi URL backend.
+      if (lowerImage == 'default.jpg' ||
+          lowerImage == 'default.jpeg' ||
+          lowerImage == 'default.png' ||
+          lowerImage == 'null') {
+        return null;
+      }
+
+      return ApiService.getFileUrl(storedImage);
+    }
+
+    final String? imageUrl = json['gambar_url']?.toString().trim();
+
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return null;
+    }
+
+    return ApiService.getFileUrl(imageUrl);
+  }
+
+  factory BarangModel.fromJson(Map<String, dynamic> json) {
+    final int? parsedHarga = _parseInt(json['harga'] ?? json['price']);
+
+    final String? parsedCategory =
+        json['category']?.toString() ??
+        json['nama_category']?.toString() ??
+        json['category_name']?.toString();
+
     return BarangModel(
-      idProduct: parseInt(json['id_product']) ?? 0, 
+      idProduct: _parseInt(json['id_product']) ?? 0,
       namaProduct: json['nama_product']?.toString() ?? 'Tanpa Nama',
       deskripsi: json['deskripsi']?.toString(),
-      price: parseInt(json['price']),
-      category: json['category']?.toString(),
-      harga: parseInt(json['harga']),
-      stok: parseInt(json['stok']),
+      price: _parseInt(json['price']) ?? parsedHarga,
+      category:
+          parsedCategory == null ||
+              parsedCategory.trim().isEmpty ||
+              parsedCategory == 'null'
+          ? null
+          : parsedCategory,
+      harga: parsedHarga,
+      stok: _parseInt(json['stok']),
       satuan: json['satuan']?.toString(),
-      gambar: json['gambar']?.toString(),
-      idUser: parseInt(json['id_user']),
-      idCategory: parseInt(json['id_category']),
+      gambar: _parseProductImage(json),
+      idUser: _parseInt(json['id_user']),
+      idCategory: _parseInt(json['id_category']),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id_product': idProduct,
+      'nama_product': namaProduct,
+      'deskripsi': deskripsi,
+      'price': price,
+      'category': category,
+      'harga': harga,
+      'stok': stok,
+      'satuan': satuan,
+      'gambar': gambar,
+      'id_user': idUser,
+      'id_category': idCategory,
+    };
   }
 }

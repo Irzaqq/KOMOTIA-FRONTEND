@@ -43,19 +43,28 @@ class CartItemCard extends StatelessWidget {
                   children: [
                     Text(
                       item.product.namaProduct,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${item.product.category ?? "Koleksi"} • ${item.product.satuan ?? "Unit"}',
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
               ),
               Text(
                 'Rp ${item.product.harga}',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -92,8 +101,18 @@ class CartItemCard extends StatelessWidget {
               // Tombol Hapus
               TextButton.icon(
                 onPressed: () => cart.removeItem(item.product.idProduct),
-                icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
-                label: const Text('Hapus', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.red,
+                  size: 20,
+                ),
+                label: const Text(
+                  'Hapus',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),

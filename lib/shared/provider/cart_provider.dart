@@ -35,10 +35,13 @@ class CartProvider with ChangeNotifier {
   // Tambah Barang ke Keranjang
   void addItem(BarangModel product) {
     if (_items.containsKey(product.idProduct)) {
-      _items.update(product.idProduct, (existing) => CartItem(
-        product: existing.product,
-        quantity: existing.quantity + 1,
-      ));
+      _items.update(
+        product.idProduct,
+        (existing) => CartItem(
+          product: existing.product,
+          quantity: existing.quantity + 1,
+        ),
+      );
     } else {
       _items.putIfAbsent(product.idProduct, () => CartItem(product: product));
     }
@@ -50,10 +53,13 @@ class CartProvider with ChangeNotifier {
     if (!_items.containsKey(productId)) return;
 
     if (_items[productId]!.quantity > 1) {
-      _items.update(productId, (existing) => CartItem(
-        product: existing.product,
-        quantity: existing.quantity - 1,
-      ));
+      _items.update(
+        productId,
+        (existing) => CartItem(
+          product: existing.product,
+          quantity: existing.quantity - 1,
+        ),
+      );
     } else {
       _items.remove(productId);
     }

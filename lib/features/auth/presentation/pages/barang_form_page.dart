@@ -14,7 +14,7 @@ class BarangFormPage extends StatefulWidget {
 
 class _BarangFormPageState extends State<BarangFormPage> {
   final _formKey = GlobalKey<FormState>();
-  
+
   // Controllers untuk input teks
   final TextEditingController _namaController = TextEditingController();
   final TextEditingController _deskripsiController = TextEditingController();
@@ -58,14 +58,16 @@ class _BarangFormPageState extends State<BarangFormPage> {
       Map<String, dynamic> dataBarang = {
         'nama_product': _namaController.text,
         'deskripsi': _deskripsiController.text,
-        'price': int.parse(_hargaController.text), 
-        'harga': int.parse(_hargaController.text), // Mengisi harga dan price dengan nilai yang sama
+        'price': int.parse(_hargaController.text),
+        'harga': int.parse(
+          _hargaController.text,
+        ), // Mengisi harga dan price dengan nilai yang sama
         'category': _kategoriController.text,
         'stok': int.parse(_stokController.text),
         'satuan': _satuanController.text,
         'gambar': 'default.jpg', // Dummy gambar sementara
         'id_user': 1, // Dummy ID User (bisa diganti dengan session login nanti)
-        'id_category': 1, 
+        'id_category': 1,
       };
 
       bool success;
@@ -74,7 +76,10 @@ class _BarangFormPageState extends State<BarangFormPage> {
         success = await context.read<BarangProvider>().tambahBarang(dataBarang);
       } else {
         // Mode Edit (UPDATE)
-        success = await context.read<BarangProvider>().editBarang(widget.barang!.idProduct, dataBarang);
+        success = await context.read<BarangProvider>().editBarang(
+          widget.barang!.idProduct,
+          dataBarang,
+        );
       }
 
       setState(() => _isSaving = false);
@@ -82,7 +87,13 @@ class _BarangFormPageState extends State<BarangFormPage> {
       if (success && mounted) {
         Navigator.pop(context); // Kembali ke list jika sukses
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(widget.barang == null ? 'Berhasil menambah barang!' : 'Berhasil mengubah barang!')),
+          SnackBar(
+            content: Text(
+              widget.barang == null
+                  ? 'Berhasil menambah barang!'
+                  : 'Berhasil mengubah barang!',
+            ),
+          ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -99,46 +110,85 @@ class _BarangFormPageState extends State<BarangFormPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(widget.barang == null ? 'Tambah Barang' : 'Ubah Barang', style: const TextStyle(color: Colors.white, fontSize: 18)),
+        title: Text(
+          widget.barang == null ? 'Tambah Barang' : 'Ubah Barang',
+          style: const TextStyle(color: Colors.white, fontSize: 18),
+        ),
         backgroundColor: primaryGreen,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: _isSaving 
-        ? const Center(child: CircularProgressIndicator(color: primaryGreen))
-        : SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  _buildTextField(_namaController, 'Nama Produk', TextInputType.text),
-                  _buildTextField(_deskripsiController, 'Deskripsi', TextInputType.text),
-                  _buildTextField(_hargaController, 'Harga (Rp)', TextInputType.number),
-                  _buildTextField(_stokController, 'Stok', TextInputType.number),
-                  _buildTextField(_satuanController, 'Satuan (cth: Kg, Liter)', TextInputType.text),
-                  _buildTextField(_kategoriController, 'Kategori (cth: Pupuk)', TextInputType.text),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryGreen,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      onPressed: _simpanData,
-                      child: const Text('Simpan Data', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+      body: _isSaving
+          ? const Center(child: CircularProgressIndicator(color: primaryGreen))
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    _buildTextField(
+                      _namaController,
+                      'Nama Produk',
+                      TextInputType.text,
                     ),
-                  )
-                ],
+                    _buildTextField(
+                      _deskripsiController,
+                      'Deskripsi',
+                      TextInputType.text,
+                    ),
+                    _buildTextField(
+                      _hargaController,
+                      'Harga (Rp)',
+                      TextInputType.number,
+                    ),
+                    _buildTextField(
+                      _stokController,
+                      'Stok',
+                      TextInputType.number,
+                    ),
+                    _buildTextField(
+                      _satuanController,
+                      'Satuan (cth: Kg, Liter)',
+                      TextInputType.text,
+                    ),
+                    _buildTextField(
+                      _kategoriController,
+                      'Kategori (cth: Pupuk)',
+                      TextInputType.text,
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryGreen,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: _simpanData,
+                        child: const Text(
+                          'Simpan Data',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-        ),
     );
   }
 
   // Widget bantuan untuk membuat Form Input agar rapi
-  Widget _buildTextField(TextEditingController controller, String label, TextInputType type) {
+  Widget _buildTextField(
+    TextEditingController controller,
+    String label,
+    TextInputType type,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
@@ -147,7 +197,10 @@ class _BarangFormPageState extends State<BarangFormPage> {
         decoration: InputDecoration(
           labelText: label,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
         ),
         validator: (value) {
           if (value == null || value.isEmpty) {

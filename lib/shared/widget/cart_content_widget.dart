@@ -19,7 +19,11 @@ class CartContentWidget extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.remove_shopping_cart, size: 80, color: Colors.grey.shade400),
+                Icon(
+                  Icons.remove_shopping_cart,
+                  size: 80,
+                  color: Colors.grey.shade400,
+                ),
                 const SizedBox(height: 16),
                 const Text(
                   'Keranjang Anda kosong.',
@@ -42,7 +46,7 @@ class CartContentWidget extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                // List Item 
+                // List Item
                 ...cart.items.values.map((item) => CartItemCard(item: item)),
 
                 // Ringkasan Pesanan
@@ -55,19 +59,44 @@ class CartContentWidget extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Ringkasan Pesanan', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Ringkasan Pesanan',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 20),
                       _buildSummaryRow('Subtotal', 'Rp ${subtotal.toInt()}'),
-                      _buildSummaryRow('Pengiriman', 'Rp ${pengiriman.toInt()}'),
-                      _buildSummaryRow('Pajak (PPN 11%)', 'Rp ${pajak.toInt()}'),
+                      _buildSummaryRow(
+                        'Pengiriman',
+                        'Rp ${pengiriman.toInt()}',
+                      ),
+                      _buildSummaryRow(
+                        'Pajak (PPN 11%)',
+                        'Rp ${pajak.toInt()}',
+                      ),
                       const SizedBox(height: 16),
-                      
+
                       const SizedBox(height: 32),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Total Akhir', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                          Text('Rp ${totalAkhir.toInt()}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF2D2D2D))),
+                          const Text(
+                            'Total Akhir',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            'Rp ${totalAkhir.toInt()}',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF2D2D2D),
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 24),
@@ -78,27 +107,58 @@ class CartContentWidget extends StatelessWidget {
                           onPressed: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (context) => const CheckoutPage()),
+                              MaterialPageRoute(
+                                builder: (context) => const CheckoutPage(),
+                              ),
                             );
                           },
-                          style: ElevatedButton.styleFrom(backgroundColor: primaryGreen, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
-                          child: const Text('Lanjut ke Pembayaran', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryGreen,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          child: const Text(
+                            'Lanjut ke Pembayaran',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 32),
                       const Center(
-                        child: Text('Komotia Marketplace', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                        child: Text(
+                          'Komotia Marketplace',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.grey,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.credit_card, color: Colors.grey), SizedBox(width: 16),
-                          Icon(Icons.account_balance_wallet, color: Colors.grey), SizedBox(width: 16),
-                          Icon(Icons.lock_outline, color: Colors.grey), SizedBox(width: 16),
-                          Icon(Icons.verified_user_outlined, color: Colors.grey),
+                          Icon(Icons.credit_card, color: Colors.grey),
+                          SizedBox(width: 16),
+                          Icon(
+                            Icons.account_balance_wallet,
+                            color: Colors.grey,
+                          ),
+                          SizedBox(width: 16),
+                          Icon(Icons.lock_outline, color: Colors.grey),
+                          SizedBox(width: 16),
+                          Icon(
+                            Icons.verified_user_outlined,
+                            color: Colors.grey,
+                          ),
                         ],
-                      )
+                      ),
                     ],
                   ),
                 ),

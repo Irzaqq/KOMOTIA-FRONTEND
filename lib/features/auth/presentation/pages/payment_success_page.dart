@@ -33,11 +33,15 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.4, 1.0, curve: Curves.easeIn)),
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.4, 1.0, curve: Curves.easeIn),
+      ),
     );
     _controller.forward();
   }
@@ -93,7 +97,11 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
                           ),
                         ],
                       ),
-                      child: const Icon(Icons.check, color: Colors.white, size: 60),
+                      child: const Icon(
+                        Icons.check,
+                        color: Colors.white,
+                        size: 60,
+                      ),
                     ),
                   ),
 
@@ -115,7 +123,10 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
                         const SizedBox(height: 8),
                         Text(
                           'Pesanan Anda sedang diproses',
-                          style: TextStyle(fontSize: 15, color: Colors.grey.shade600),
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: Colors.grey.shade600,
+                          ),
                         ),
 
                         const SizedBox(height: 36),
@@ -147,12 +158,19 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
                                       color: const Color(0xFFE5F0D3),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: const Icon(Icons.receipt_long, color: primaryGreen, size: 20),
+                                    child: const Icon(
+                                      Icons.receipt_long,
+                                      color: primaryGreen,
+                                      size: 20,
+                                    ),
                                   ),
                                   const SizedBox(width: 12),
                                   const Text(
                                     'Detail Transaksi',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -160,11 +178,23 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
                               const Divider(),
                               const SizedBox(height: 12),
 
-                              _buildDetailRow('No. Transaksi', '#TRX-${widget.idTransaction.toString().padLeft(5, '0')}'),
-                              _buildDetailRow('Total Bayar', 'Rp ${widget.totalBayar.toInt()}'),
-                              _buildDetailRow('Metode', _getPaymentLabel(widget.metodePembayaran)),
+                              _buildDetailRow(
+                                'No. Transaksi',
+                                '#TRX-${widget.idTransaction.toString().padLeft(5, '0')}',
+                              ),
+                              _buildDetailRow(
+                                'Total Bayar',
+                                'Rp ${widget.totalBayar.toInt()}',
+                              ),
+                              _buildDetailRow(
+                                'Metode',
+                                _getPaymentLabel(widget.metodePembayaran),
+                              ),
                               _buildDetailRow('Status', 'Dibayar'),
-                              _buildDetailRow('Tanggal', _formatDate(DateTime.now())),
+                              _buildDetailRow(
+                                'Tanggal',
+                                _formatDate(DateTime.now()),
+                              ),
 
                               const SizedBox(height: 16),
                               const Divider(),
@@ -172,7 +202,10 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
 
                               // Status badge
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFE5F0D3),
                                   borderRadius: BorderRadius.circular(20),
@@ -180,7 +213,11 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.schedule, color: primaryGreen, size: 16),
+                                    Icon(
+                                      Icons.schedule,
+                                      color: primaryGreen,
+                                      size: 16,
+                                    ),
                                     SizedBox(width: 6),
                                     Text(
                                       'Menunggu verifikasi penjual',
@@ -207,18 +244,31 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
                             onPressed: () {
                               Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(builder: (context) => const TransactionHistoryPage()),
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const TransactionHistoryPage(),
+                                ),
                               );
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: primaryGreen,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                               elevation: 0,
                             ),
-                            icon: const Icon(Icons.history, color: Colors.white, size: 20),
+                            icon: const Icon(
+                              Icons.history,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                             label: const Text(
                               'Lihat Riwayat Transaksi',
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                         ),
@@ -232,18 +282,33 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
                             onPressed: () {
                               Navigator.pushAndRemoveUntil(
                                 context,
-                                MaterialPageRoute(builder: (context) => const HomePage()),
+                                MaterialPageRoute(
+                                  builder: (context) => const HomePage(),
+                                ),
                                 (route) => false,
                               );
                             },
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: primaryGreen, width: 1.5),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              side: const BorderSide(
+                                color: primaryGreen,
+                                width: 1.5,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                             ),
-                            icon: const Icon(Icons.home_outlined, color: primaryGreen, size: 20),
+                            icon: const Icon(
+                              Icons.home_outlined,
+                              color: primaryGreen,
+                              size: 20,
+                            ),
                             label: const Text(
                               'Kembali ke Beranda',
-                              style: TextStyle(color: primaryGreen, fontWeight: FontWeight.bold, fontSize: 15),
+                              style: TextStyle(
+                                color: primaryGreen,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                         ),
@@ -265,8 +330,14 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          Text(
+            label,
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+          ),
+          Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
         ],
       ),
     );
@@ -274,8 +345,19 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage>
 
   String _formatDate(DateTime date) {
     const months = [
-      '', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'
+      '',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agt',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     return '${date.day} ${months[date.month]} ${date.year}, ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
   }

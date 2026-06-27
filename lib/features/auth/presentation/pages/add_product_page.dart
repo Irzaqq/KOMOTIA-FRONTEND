@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+
 import 'package:komotia/shared/provider/auth_provider.dart';
-import 'package:komotia/shared/service/api_service.dart';
+import 'package:komotia/shared/service/product_upload_service.dart';
 
 class AddProductPage extends StatefulWidget {
   const AddProductPage({super.key});
@@ -11,234 +15,691 @@ class AddProductPage extends StatefulWidget {
 }
 
 class _AddProductPageState extends State<AddProductPage> {
-  final _formKey = GlobalKey<FormState>();
-  final ApiService _apiService = ApiService();
+  static const Color primaryGreen = Color(0xFF4B5320);
 
-  final _namaController = TextEditingController();
-  final _deskripsiController = TextEditingController();
-  final _hargaController = TextEditingController();
-  final _stokController = TextEditingController();
-  
-  String _selectedSatuan = 'Kg';
-  int _selectedCategoryId = 1; // Default to 'Pupuk'
-  
-  bool _isLoading = false;
+  static const Color lightGreen = Color(0xFFE5F0D3);
 
-  final List<String> _satuanOptions = ['Kg', 'Liter', 'Karung', 'Pcs', 'Gram'];
-  
-  // Mapping kategori statis sesuai dengan komotia-baru.sql
-  final List<Map<String, dynamic>> _kategoriOptions = [
-    {'id': 1, 'name': 'Pupuk'},
-    {'id': 2, 'name': 'Pupuk Organik'},
-    {'id': 3, 'name': 'Bibit'},
-    {'id': 4, 'name': 'Elektronik'},
-    {'id': 5, 'name': 'Alat Pertanian'},
+  static const Color backgroundColor = Color(0xFFF9F9F6);
+
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  final ProductUploadService _productUploadService = ProductUploadService();
+
+  final ImagePicker _imagePicker = ImagePicker();
+
+  final TextEditingController _nameController = TextEditingController();
+
+  final TextEditingController _descriptionController = TextEditingController();
+
+  final TextEditingController _priceController = TextEditingController();
+
+  final TextEditingController _stockController = TextEditingController();
+
+  XFile? _selectedImage;
+  Uint8List? _selectedImageBytes;
+
+  bool _isSaving = false;
+  bool _isReadingImage = false;
+
+  int _selectedCategoryId = 1;
+  String _selectedUnit = 'Kg';
+
+  final List<Map<String, dynamic>> _categoryOptions = <Map<String, dynamic>>[
+    <String, dynamic>{'id': 1, 'name': 'Pupuk'},
+    <String, dynamic>{'id': 2, 'name': 'Pupuk Organik'},
+    <String, dynamic>{'id': 3, 'name': 'Bibit'},
+    <String, dynamic>{'id': 4, 'name': 'Elektronik'},
+    <String, dynamic>{'id': 5, 'name': 'Alat Pertanian'},
+  ];
+
+  final List<String> _unitOptions = <String>[
+    'Kg',
+    'Liter',
+    'Karung',
+    'Pcs',
+    'Gram',
   ];
 
   @override
   void dispose() {
-    _namaController.dispose();
-    _deskripsiController.dispose();
-    _hargaController.dispose();
-    _stokController.dispose();
+    _nameController.dispose();
+    _descriptionController.dispose();
+    _priceController.dispose();
+    _stockController.dispose();
     super.dispose();
   }
 
-  Future<void> _submitForm() async {
-    if (!_formKey.currentState!.validate()) return;
+  String get _selectedCategoryName {
+    final Map<String, dynamic> category = _categoryOptions.firstWhere(
+      (Map<String, dynamic> item) {
+        return item['id'] == _selectedCategoryId;
+      },
+      orElse: () {
+        return _categoryOptions.first;
+      },
+    );
 
-    final userId = context.read<AuthProvider>().userId;
-    if (userId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Anda harus login terlebih dahulu')),
-      );
+    return category['name'].toString();
+  }
+
+  int? _parseInteger(String value) {
+    final String normalized = value
+        .replaceAll('.', '')
+        .replaceAll(',', '')
+        .replaceAll(' ', '')
+        .trim();
+
+    return int.tryParse(normalized);
+  }
+
+  String? _requiredValidator(String? value, String fieldName) {
+    if (value == null || value.trim().isEmpty) {
+      return '$fieldName wajib diisi';
+    }
+
+    return null;
+  }
+
+  void _showMessage(String message, {bool isError = false}) {
+    if (!mounted) {
       return;
     }
 
-    setState(() => _isLoading = true);
+    ScaffoldMessenger.of(context).clearSnackBars();
 
-    final Map<String, dynamic> productData = {
-      'nama_product': _namaController.text,
-      'deskripsi': _deskripsiController.text,
-      'harga': int.parse(_hargaController.text),
-      'stok': int.parse(_stokController.text),
-      'satuan': _selectedSatuan,
-      'gambar': 'default.jpg', // Gambar default
-      'id_user': userId,
-      'id_category': _selectedCategoryId,
-    };
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red : primaryGreen,
+        behavior: SnackBarBehavior.floating,
+        duration: Duration(seconds: isError ? 6 : 3),
+      ),
+    );
+  }
 
-    final success = await _apiService.addProduct(productData);
+  Future<void> _showImageOptions() async {
+    if (_isSaving || _isReadingImage) {
+      return;
+    }
 
-    setState(() => _isLoading = false);
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (BuildContext bottomSheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Pilih Foto Produk',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 18),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: lightGreen,
+                    child: Icon(Icons.camera_alt_outlined, color: primaryGreen),
+                  ),
+                  title: const Text(
+                    'Ambil dari Kamera',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text('Ambil foto produk secara langsung'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.pop(bottomSheetContext);
 
-    if (!mounted) return;
+                    _pickImage(ImageSource.camera);
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: lightGreen,
+                    child: Icon(
+                      Icons.photo_library_outlined,
+                      color: primaryGreen,
+                    ),
+                  ),
+                  title: const Text(
+                    'Pilih dari Galeri',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text('Pilih foto yang tersimpan'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.pop(bottomSheetContext);
 
-    if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Produk berhasil ditambahkan!')),
+                    _pickImage(ImageSource.gallery);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final XFile? image = await _imagePicker.pickImage(
+        source: source,
+        preferredCameraDevice: CameraDevice.rear,
+        imageQuality: 85,
+        maxWidth: 1600,
+        maxHeight: 1600,
       );
-      Navigator.pop(context, true); // true indicates success
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal menambahkan produk')),
+
+      if (image == null || !mounted) {
+        return;
+      }
+
+      setState(() {
+        _isReadingImage = true;
+      });
+
+      final Uint8List bytes = await image.readAsBytes();
+
+      if (!mounted) {
+        return;
+      }
+
+      const int maximumSize = 5 * 1024 * 1024;
+
+      if (bytes.length > maximumSize) {
+        setState(() {
+          _isReadingImage = false;
+        });
+
+        _showMessage('Ukuran foto melebihi 5 MB.', isError: true);
+
+        return;
+      }
+
+      setState(() {
+        _selectedImage = image;
+        _selectedImageBytes = bytes;
+        _isReadingImage = false;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _isReadingImage = false;
+      });
+
+      _showMessage('Gagal memilih foto produk: $error', isError: true);
+    }
+  }
+
+  void _removeImage() {
+    setState(() {
+      _selectedImage = null;
+      _selectedImageBytes = null;
+    });
+  }
+
+  Future<void> _submitProduct() async {
+    if (_isSaving) {
+      return;
+    }
+
+    final bool formValid = _formKey.currentState?.validate() ?? false;
+
+    if (!formValid) {
+      return;
+    }
+
+    if (_selectedImage == null) {
+      _showMessage('Foto produk wajib dipilih.', isError: true);
+
+      return;
+    }
+
+    final int? price = _parseInteger(_priceController.text);
+
+    final int? stock = _parseInteger(_stockController.text);
+
+    if (price == null || price <= 0) {
+      _showMessage('Harga produk tidak valid.', isError: true);
+
+      return;
+    }
+
+    if (stock == null || stock < 0) {
+      _showMessage('Stok produk tidak valid.', isError: true);
+
+      return;
+    }
+
+    final AuthProvider auth = context.read<AuthProvider>();
+
+    final int? userId = auth.userId;
+
+    if (userId == null) {
+      _showMessage(
+        'ID pengguna tidak ditemukan. Silakan login kembali.',
+        isError: true,
+      );
+
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final Map<String, dynamic> result = await _productUploadService
+          .addProductWithImage(
+            productName: _nameController.text,
+            description: _descriptionController.text,
+            price: price,
+            stock: stock,
+            unit: _selectedUnit,
+            userId: userId,
+            categoryId: _selectedCategoryId,
+            categoryName: _selectedCategoryName,
+            image: _selectedImage!,
+          );
+
+      if (!mounted) {
+        return;
+      }
+
+      if (result['success'] == true) {
+        _showMessage(
+          result['message']?.toString() ?? 'Produk berhasil ditambahkan.',
+        );
+
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+
+        if (!mounted) {
+          return;
+        }
+
+        Navigator.pop(context, true);
+        return;
+      }
+
+      _showMessage(
+        result['message']?.toString() ?? 'Produk gagal ditambahkan.',
+        isError: true,
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      _showMessage('Terjadi kesalahan: $error', isError: true);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
+  }
+
+  Widget _buildImagePicker() {
+    if (_isReadingImage) {
+      return Container(
+        width: double.infinity,
+        height: 210,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F5F0),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Center(
+          child: CircularProgressIndicator(color: primaryGreen),
+        ),
       );
     }
+
+    if (_selectedImageBytes != null) {
+      return Container(
+        width: double.infinity,
+        height: 220,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.memory(_selectedImageBytes!, fit: BoxFit.cover),
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Material(
+                color: Colors.black54,
+                shape: const CircleBorder(),
+                child: IconButton(
+                  onPressed: _isSaving ? null : _removeImage,
+                  icon: const Icon(Icons.delete_outline, color: Colors.white),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 10,
+              bottom: 10,
+              child: ElevatedButton.icon(
+                onPressed: _isSaving ? null : _showImageOptions,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Ganti Foto'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: primaryGreen,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return InkWell(
+      onTap: _showImageOptions,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        height: 190,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F5F0),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: primaryGreen.withValues(alpha: 0.35),
+            width: 1.5,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: lightGreen,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.add_photo_alternate_outlined,
+                color: primaryGreen,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Tambahkan Foto Produk',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'JPG, JPEG, PNG, atau WEBP • Maksimal 5 MB',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration({required String label, IconData? icon}) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: icon == null ? null : Icon(icon),
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: Colors.grey.shade500),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: primaryGreen, width: 1.5),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: const Text('Tambah Produk', style: TextStyle(color: Colors.white, fontSize: 16)),
-        backgroundColor: const Color(0xFF4B5320),
-        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: primaryGreen,
+        foregroundColor: Colors.white,
+        title: const Text(
+          'Tambah Produk',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+        ),
       ),
-      body: _isLoading 
-        ? const Center(child: CircularProgressIndicator(color: Color(0xFF4B5320)))
-        : SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Foto Produk',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                'Gunakan foto yang jelas dan memperlihatkan produk.',
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              ),
+              const SizedBox(height: 14),
+              _buildImagePicker(),
+              const SizedBox(height: 24),
+              const Text(
+                'Informasi Produk',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _nameController,
+                textInputAction: TextInputAction.next,
+                decoration: _inputDecoration(
+                  label: 'Nama Produk',
+                  icon: Icons.inventory_2_outlined,
+                ),
+                validator: (String? value) {
+                  return _requiredValidator(value, 'Nama produk');
+                },
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _descriptionController,
+                minLines: 3,
+                maxLines: 5,
+                textAlignVertical: TextAlignVertical.top,
+                decoration: _inputDecoration(
+                  label: 'Deskripsi Produk',
+                ).copyWith(alignLabelWithHint: true),
+              ),
+              const SizedBox(height: 14),
+              Row(
                 children: [
-                  const Text('Informasi Produk', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 16),
-                  
-                  // Nama Produk
-                  TextFormField(
-                    controller: _namaController,
-                    decoration: InputDecoration(
-                      labelText: 'Nama Produk',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                      prefixIcon: const Icon(Icons.inventory_2_outlined),
-                    ),
-                    validator: (value) => value!.isEmpty ? 'Nama produk wajib diisi' : null,
-                  ),
-                  const SizedBox(height: 16),
+                  Expanded(
+                    flex: 2,
+                    child: TextFormField(
+                      controller: _priceController,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.next,
+                      decoration: _inputDecoration(
+                        label: 'Harga (Rp)',
+                        icon: Icons.attach_money,
+                      ),
+                      validator: (String? value) {
+                        final String? emptyError = _requiredValidator(
+                          value,
+                          'Harga',
+                        );
 
-                  // Deskripsi
-                  TextFormField(
-                    controller: _deskripsiController,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      labelText: 'Deskripsi Produk',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                      alignLabelWithHint: true,
+                        if (emptyError != null) {
+                          return emptyError;
+                        }
+
+                        final int? parsed = _parseInteger(value!);
+
+                        if (parsed == null || parsed <= 0) {
+                          return 'Harga tidak valid';
+                        }
+
+                        return null;
+                      },
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _stockController,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.done,
+                      decoration: _inputDecoration(label: 'Stok'),
+                      validator: (String? value) {
+                        final String? emptyError = _requiredValidator(
+                          value,
+                          'Stok',
+                        );
 
-                  Row(
-                    children: [
-                      // Harga
-                      Expanded(
-                        flex: 2,
-                        child: TextFormField(
-                          controller: _hargaController,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: 'Harga (Rp)',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                            prefixIcon: const Icon(Icons.attach_money),
-                          ),
-                          validator: (value) => value!.isEmpty ? 'Wajib diisi' : null,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      
-                      // Stok
-                      Expanded(
-                        flex: 1,
-                        child: TextFormField(
-                          controller: _stokController,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: 'Stok',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          validator: (value) => value!.isEmpty ? 'Wajib diisi' : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      // Kategori
-                      Expanded(
-                        flex: 2,
-                        child: DropdownButtonFormField<int>(
-                          initialValue: _selectedCategoryId,
-                          decoration: InputDecoration(
-                            labelText: 'Kategori',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                            prefixIcon: const Icon(Icons.category_outlined),
-                          ),
-                          items: _kategoriOptions.map((kategori) {
-                            return DropdownMenuItem<int>(
-                              value: kategori['id'],
-                              child: Text(kategori['name']),
-                            );
-                          }).toList(),
-                          onChanged: (value) {
-                            setState(() {
-                              _selectedCategoryId = value!;
-                            });
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      
-                      // Satuan
-                      Expanded(
-                        flex: 1,
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _selectedSatuan,
-                          decoration: InputDecoration(
-                            labelText: 'Satuan',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          items: _satuanOptions.map((satuan) {
-                            return DropdownMenuItem<String>(
-                              value: satuan,
-                              child: Text(satuan),
-                            );
-                          }).toList(),
-                          onChanged: (value) {
-                            setState(() {
-                              _selectedSatuan = value!;
-                            });
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  
-                  const SizedBox(height: 40),
-                  
-                  // Tombol Simpan
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _submitForm,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4B5320),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text('Simpan Produk', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        if (emptyError != null) {
+                          return emptyError;
+                        }
+
+                        final int? parsed = _parseInteger(value!);
+
+                        if (parsed == null || parsed < 0) {
+                          return 'Stok tidak valid';
+                        }
+
+                        return null;
+                      },
                     ),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: DropdownButtonFormField<int>(
+                      initialValue: _selectedCategoryId,
+                      isExpanded: true,
+                      decoration: _inputDecoration(
+                        label: 'Kategori',
+                        icon: Icons.category_outlined,
+                      ),
+                      items: _categoryOptions.map((
+                        Map<String, dynamic> category,
+                      ) {
+                        return DropdownMenuItem<int>(
+                          value: category['id'] as int,
+                          child: Text(
+                            category['name'].toString(),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: _isSaving
+                          ? null
+                          : (int? value) {
+                              if (value == null) {
+                                return;
+                              }
+
+                              setState(() {
+                                _selectedCategoryId = value;
+                              });
+                            },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _selectedUnit,
+                      isExpanded: true,
+                      decoration: _inputDecoration(label: 'Satuan'),
+                      items: _unitOptions.map((String unit) {
+                        return DropdownMenuItem<String>(
+                          value: unit,
+                          child: Text(unit, overflow: TextOverflow.ellipsis),
+                        );
+                      }).toList(),
+                      onChanged: _isSaving
+                          ? null
+                          : (String? value) {
+                              if (value == null) {
+                                return;
+                              }
+
+                              setState(() {
+                                _selectedUnit = value;
+                              });
+                            },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton.icon(
+                  onPressed: _isSaving ? null : _submitProduct,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Icon(Icons.save_outlined, color: Colors.white),
+                  label: Text(
+                    _isSaving ? 'Menyimpan Produk...' : 'Simpan Produk',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryGreen,
+                    disabledBackgroundColor: Colors.grey,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 30),
+            ],
           ),
+        ),
+      ),
     );
   }
 }

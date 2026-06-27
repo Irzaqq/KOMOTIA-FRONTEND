@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 class PromoBannerSection extends StatelessWidget {
-  const PromoBannerSection({super.key});
+  final VoidCallback onShopNow;
+
+  const PromoBannerSection({super.key, required this.onShopNow});
 
   @override
   Widget build(BuildContext context) {
@@ -9,14 +11,12 @@ class PromoBannerSection extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        // Gunakan gambar landscape.jpg dari folder assets
         image: const DecorationImage(
-          image: AssetImage('assets/images/landscape.jpg'), 
+          image: AssetImage('assets/images/landscape.jpg'),
           fit: BoxFit.cover,
         ),
       ),
       child: Container(
-        // Lapisan gradient gelap agar teks putih terbaca dengan jelas
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
@@ -28,7 +28,7 @@ class PromoBannerSection extends StatelessWidget {
             ],
           ),
         ),
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -52,28 +52,27 @@ class PromoBannerSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
+
             ElevatedButton(
-              onPressed: () {
-                debugPrint("Tombol Belanja Sekarang diklik!");
-              },
+              onPressed: onShopNow,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF4B5320), // Warna hijau gelap
+                foregroundColor: const Color(0xFF4B5320),
                 elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Belanja Sekarang',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                   SizedBox(width: 6),
                   Icon(Icons.arrow_forward, size: 16),

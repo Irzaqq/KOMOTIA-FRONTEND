@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 // cart widget
-import 'package:komotia/shared/widget/cart_content_widget.dart'; 
+import 'package:komotia/shared/widget/cart_content_widget.dart';
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
@@ -15,11 +15,14 @@ class CartPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: primaryGreen,
         elevation: 0,
-        title: const Text('Keranjang Saya', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Keranjang Saya',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       // Memanggil widget konten
-      body: const CartContentWidget(), 
+      body: const CartContentWidget(),
     );
   }
 }
